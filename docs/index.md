@@ -9,6 +9,7 @@
 - [Best Practices & Data Notes](best-practices)
 - [Activity Tracking Guide](Activity_Tracking_Guide)
 - [Ally Events Guide](Ally_Events_Guide)
+- [AVA Reporting Guide](AVA_Reporting_Guide)
 
 This site collects SQL queries, field references, and integration guides for working with **Blackboard Illuminate** analytics data in Snowflake.
 
