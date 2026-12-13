@@ -2,7 +2,7 @@
 
 Snowflake SQL queries against Blackboard Illuminate CDM data (`CDM_LMS`, `CDM_TLM`, etc.). Most files are written as editable examples — hardcoded filters, `{placeholder}` parameters, or a `params`/`Params` CTE near the top are meant to be adjusted for your own course, term, or date range before running.
 
-See [Data_Monitoring/](Data_Monitoring/README.md) for CDM insert-freshness monitoring queries, and [Snapshot_Equivalents/](Snapshot_Equivalents/README.md) for Snapshot-SIS-style extracts built from Illuminate data.
+See [AI/](AI/README.md) for AVA, AI Conversation and AI Design Assistant reporting, [Data_Monitoring/](Data_Monitoring/README.md) for CDM insert-freshness monitoring queries, and [Snapshot_Equivalents/](Snapshot_Equivalents/README.md) for Snapshot-SIS-style extracts built from Illuminate data.
 
 🆕 = file created in the last 15 days · 🔄 = file updated in the last 15 days (per each file's own `Date`/`Updated` header). Flags are set by hand as of 2026-08-21 and age out on their own — don't expect them to stay accurate indefinitely.
 
@@ -49,17 +49,15 @@ See [Data_Monitoring/](Data_Monitoring/README.md) for CDM insert-freshness monit
 |---|---|
 | `course_hierarchy_export_for_jenzabar.sql` | Course-to-hierarchy export for Jenzabar: each course's visible Course ID, name, and the external key of its primary institution hierarchy node. See `SNAPSHOT_course_association.sql` for the full (non-primary-only) association list. |
 
-## Ultra Events & AI
+## Ultra Events
+
+AI and AVA queries, most of which also read Ultra Events, are in [AI/](AI/README.md).
 
 | File | Description |
 |---|---|
 | `ultra_activity_audit_example_courseConvert.sql` | Example template for auditing a specific Ultra Events analytics tag — as written, who clicked "Convert to Ultra" in a course. |
 | 🆕 `ultra_events_user_course_clickstream.sql` | One user's Ultra Events in one course (or everywhere) over a date range, event by event: page views and clicks in order, with session, seconds since the previous event, page URL and IP address. Input is username, course ID and date range. |
 | `ultra_activity_audit_example_itemDelete.sql` | Companion to `deleted_items_audit.sql` — that query only shows who *created* a deleted item, not who deleted it. Aggregates Ultra Events delete-confirmation clicks (single-item or bulk-edit) by course/day to surface candidate deleters per item; header explains why the telemetry can't be joined at item-level precision and how to read multiple-candidate results. |
-| 🔄 `AI_Conversations.sql` | Instructors who have at least one AI Conversation-type assessment question in an Ultra course. |
-| 🔄 `AI_Conversation_Use_Counter.sql` | Per-course count of AI Conversation "send" click events and distinct assessments used, from Ultra Events telemetry. |
-| 🆕 `AVA_Grading_Feedback_Use.sql` | Per course and grader: AVA "Summarize rubric feedback" and "Rewrite feedback" requests, and how often the suggestion was kept, discarded or regenerated. See the [AVA Reporting Guide](https://jkelley-blackboard.github.io/blackboard_illuminate/AVA_Reporting_Guide) for what each AVA feature can and can't report. |
-| 🆕 `AVA_Playground_Use.sql` | Per person: AVA AI Playground visits, messages sent, models chosen and institution role. Playground events carry no course context. |
 
 ---
 
