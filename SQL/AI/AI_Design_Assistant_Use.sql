@@ -35,10 +35,26 @@
 -- tool's panel. Several uses of the same tool in one session count once,
 -- so uses can be lower than added + discarded.
 --
--- What this can't show: what was generated, how many items, which preview
--- items were kept (the preview checkboxes log a change with no value), or
--- whether added content was edited or published afterward. No prompt or AI
--- output is in Illuminate. Counts are batches, not individual items.
+-- ai_items_created (course structure and test questions only): the AI items
+-- the adds put in the course, from CDM_LMS.COURSE_ITEM rows with
+-- AI_STATUS = 'Y' (LEARNING_MODULE for course structure, TEST_QUESTION for
+-- test questions). No column links an item to the click, so items are matched
+-- by time: an item of the tool's type created in the same course within
+-- item_window_secs of an add or discard is credited to the nearest such click,
+-- and only items credited to adds are counted. On demo (2026-12-13) items
+-- landed within 8 seconds of the add (one at 65 s), and the matched items were
+-- 94% (course structure) and 88% (test questions) of all AI items of that
+-- type in those courses. Two adds seconds apart in one course can trade items
+-- between them, which moves counts between rows but not the total. Items
+-- deleted later still count: they were created. Other tools show NULL: an add
+-- there creates one item (rubrics, discussions), so added already says it, or
+-- the match is unreliable (assessments, journals, AI Conversation, question
+-- banks).
+--
+-- What this can't show: what was generated, which preview items were kept
+-- (the preview checkboxes log a change with no value), or whether added
+-- content was edited or published afterward. No prompt or AI output is in
+-- Illuminate. Apart from ai_items_created, counts are batches, not items.
 --
 -- People: every person whose click joins to a membership in the course is
 -- included, with their course role. Clicks from people with no membership in
@@ -47,17 +63,21 @@
 -- Author  : Jeff Kelley, Principal Solutions Engineer, Blackboard Inc.
 --           jeff.kelley@blackboard.com
 -- Date    : 2026-12-13
+-- Updated : 2026-12-13 -- added ai_items_created for course structure and
+--           test questions
 -- (c) Blackboard Inc. All rights reserved.
 -- Provided as-is without support or warranty of any kind.
 -- ============================================================
 
 WITH params AS (
     SELECT
-        '2025-08-01'::DATE AS activity_start_date   -- edit to change the reporting window
+        '2025-08-01'::DATE AS activity_start_date,  -- edit to change the reporting window
+        120                AS item_window_secs      -- max seconds between an add and the items it created
 ),
 
 ada_events AS (
     SELECT
+        ue.data:eventId::string                                  AS event_id,
         ue.event_time,
         ue.data:sessionId::string                                AS session_id,
         ue.data:userId::string                                   AS user_uuid,
@@ -99,6 +119,51 @@ memberships AS (
     FROM CDM_LMS.person_course pc
     QUALIFY ROW_NUMBER() OVER (PARTITION BY pc.course_id, pc.person_id
                                ORDER BY pc.row_deleted_time DESC NULLS FIRST) = 1
+),
+
+-- Add and discard clicks for the tools that get an item count, with the
+-- COURSE_ITEM type each one creates
+item_clicks AS (
+    SELECT
+        e.event_id,
+        e.action,
+        e.event_time::TIMESTAMP_NTZ                             AS event_time,
+        crs.id                                                  AS course_id,
+        IFF(e.tool = 'Course structure', 'LEARNING_MODULE', 'TEST_QUESTION') AS item_type
+    FROM ada_events e
+    JOIN CDM_LMS.course crs
+      ON crs.source_id = e.course_source_id
+    WHERE e.tool IN ('Course structure', 'Test questions')
+      AND e.action IN ('added', 'discarded')
+),
+
+-- Each AI item in those courses, credited to its nearest add or discard of
+-- the matching tool within item_window_secs
+credited_items AS (
+    SELECT
+        ci.id                                                   AS item_id,
+        c.event_id
+    FROM CDM_LMS.course_item ci
+    CROSS JOIN params
+    JOIN item_clicks c
+      ON c.course_id = ci.course_id
+     AND c.item_type = ci.item_type
+     AND ci.created_time::TIMESTAMP_NTZ
+             BETWEEN DATEADD(second, -params.item_window_secs, c.event_time)
+                 AND DATEADD(second,  params.item_window_secs, c.event_time)
+    WHERE ci.ai_status = 'Y'
+      AND ci.item_type IN ('LEARNING_MODULE', 'TEST_QUESTION')
+      AND ci.created_time >= params.activity_start_date
+    QUALIFY ROW_NUMBER() OVER (
+                PARTITION BY ci.id
+                ORDER BY ABS(DATEDIFF(second, c.event_time, ci.created_time::TIMESTAMP_NTZ)),
+                         c.event_id) = 1
+),
+
+items_per_click AS (
+    SELECT event_id, COUNT(*) AS items
+    FROM credited_items
+    GROUP BY event_id
 )
 
 SELECT
@@ -113,6 +178,9 @@ SELECT
     COUNT_IF(e.action = 'discarded')                        AS discarded,
     COUNT_IF(e.action = 'cancelled')                        AS cancelled,
     COUNT_IF(e.action = 'generate')                         AS generate_clicks,
+    IFF(e.tool IN ('Course structure', 'Test questions'),
+        COALESCE(SUM(IFF(e.action = 'added', ipc.items, 0)), 0),
+        NULL)                                               AS ai_items_created,
     MIN(e.event_time)::DATE                                 AS first_used,
     MAX(e.event_time)::DATE                                 AS last_used
 
@@ -124,6 +192,8 @@ JOIN CDM_LMS.person per
 LEFT JOIN memberships m
   ON m.person_id = per.id
  AND m.course_id = crs.id
+LEFT JOIN items_per_click ipc
+  ON ipc.event_id = e.event_id
 
 WHERE e.tool IS NOT NULL
 
