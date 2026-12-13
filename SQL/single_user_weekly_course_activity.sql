@@ -57,7 +57,7 @@
 
 WITH params AS (
     SELECT
-        'jkelley'::VARCHAR                                    AS user_id,                -- Learn username; NULL = all users
+        'username'::VARCHAR                                   AS user_id,               -- Learn username; NULL = all users
         DATE_TRUNC('WEEK', CURRENT_DATE)::TIMESTAMP_LTZ       AS activity_start,         -- NULL = all history
         NULL::TIMESTAMP_LTZ                                   AS activity_end,           -- NULL = up to now
         NULL::VARCHAR                                         AS term_name,              -- NULL = all terms

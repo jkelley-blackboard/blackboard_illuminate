@@ -31,8 +31,11 @@
 --                        (/courses/_123_1/outline); for anything else,
 --                        the interface element's analytics tag
 --                        (course.content.bulkEdit.panelFooter.actions.delete)
---     page_url           DATA:interactionUrl, the page the event fired on;
---                        often carries item, attempt or user IDs
+--     page_url           DATA:interactionUrl. For a click, the page the
+--                        click happened on. For a page view it is often
+--                        the page the user came from: use object_id for
+--                        where they went. Often carries item, attempt
+--                        or user IDs.
 --     interaction_ctx    DATA:interactionContext when it holds anything
 --                        (mostly empty), for example the content ID of
 --                        the item being viewed. It carries over: after
@@ -64,6 +67,9 @@
 --     cannot be selected by username here.
 --   - Joins: DATA:userId = PERSON.STAGE:uuid, and DATA:contextId =
 --     '_' || COURSE.SOURCE_ID || '_1'.
+--   - EVENT_TIME has whole-second precision, so events in the same
+--     second can list out of order (a page view just before the click
+--     that opened it).
 --   - Large ranges on an active user return thousands of rows. Start
 --     with a day or two.
 --
