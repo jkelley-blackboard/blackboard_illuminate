@@ -11,7 +11,7 @@
 --                           for example '2025 Fall'.
 --   - course_number_pattern COURSE.COURSE_NUMBER, case-insensitive LIKE
 --                           pattern, for example '%BIO101%'.
---   - user_id               PERSON.STAGE:user_id (the Learn username),
+--   - user_id               PERSON.STAGE:user_id (the LMS username),
 --                           case-insensitive exact match.
 --   Filters combine with AND. Leave all three NULL to report every
 --   student enrollment on the tenant (can be large).
@@ -32,7 +32,7 @@
 --     external_course_id     SIS key, COURSE.STAGE:batch_uid
 --     start_date, end_date   course start and end dates
 --   Student context
---     student_user_id        Learn username, PERSON.STAGE:user_id
+--     student_user_id        LMS username, PERSON.STAGE:user_id
 --     student_id             institutional student ID, PERSON.STAGE:student_id
 --     student_external_id    SIS key, PERSON.STAGE:batch_uid
 --     student_name           first name + last name
@@ -68,7 +68,7 @@ WITH params AS (
     SELECT
         '2025 Fall'::VARCHAR AS term_name,              -- NULL = all terms
         NULL::VARCHAR        AS course_number_pattern,  -- e.g. '%BIO101%'; NULL = all courses
-        NULL::VARCHAR        AS user_id                 -- Learn username; NULL = all students
+        NULL::VARCHAR        AS user_id                 -- LMS username; NULL = all students
 ),
 
 enrollments AS (

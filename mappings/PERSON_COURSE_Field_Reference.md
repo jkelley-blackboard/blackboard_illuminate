@@ -12,14 +12,14 @@
 - **[SOURCE_ID](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-SOURCE_ID)** — Composite natural key for the enrollment, in the form `<person SOURCE_ID>;<course SOURCE_ID>` (i.e. the user's and course's Blackboard `pk1` values, e.g. `31632;12884`). It is not the enrollment's own `pk1`; for that, use `STAGE:pk1`.
 - **[PERSON_ID](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-PERSON_ID)** — References `CDM_LMS.PERSON.ID`.
 - **[COURSE_ID](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-COURSE_ID)** — References `CDM_LMS.COURSE.ID`.
-- **[INSTANCE_ID](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-INSTANCE_ID)** — Identifies the Blackboard Learn deployment. All records from a single deployment share this value.
+- **[INSTANCE_ID](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-INSTANCE_ID)** — Identifies the Blackboard LMS deployment. All records from a single deployment share this value.
 
 ## Course Role
 
 - **[COURSE_ROLE](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-COURSE_ROLE)** — Canonical role name for this person in the course (e.g., Student, Instructor).
 - **[COURSE_ROLE_DESC](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-COURSE_ROLE_DESC)** — Human-readable description of the canonical course role.
-- **[COURSE_ROLE_SOURCE_CODE](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-COURSE_ROLE_SOURCE_CODE)** — The role code as defined in Blackboard Learn, preserving institution-specific role configurations.
-- **[COURSE_ROLE_SOURCE_DESC](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-COURSE_ROLE_SOURCE_DESC)** — The role name as defined in Blackboard Learn, preserving institution-specific role labels.
+- **[COURSE_ROLE_SOURCE_CODE](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-COURSE_ROLE_SOURCE_CODE)** — The role code as defined in Blackboard LMS, preserving institution-specific role configurations.
+- **[COURSE_ROLE_SOURCE_DESC](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-COURSE_ROLE_SOURCE_DESC)** — The role name as defined in Blackboard LMS, preserving institution-specific role labels.
 - **[ACT_AS_INSTRUCTOR_IND](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-ACT_AS_INSTRUCTOR_IND)** — TRUE if this role is configured to behave like an Instructor role, regardless of the role's name. Preferred over role name matching for identifying instructor-like access.
 - **[STUDENT_IND](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-STUDENT_IND)** — TRUE if the person is a student in the course. Derived from course role (`S`) with Preview and Support users excluded.
 - **[PRIMARY_INSTRUCTOR_IND](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-PRIMARY_INSTRUCTOR_IND)** — TRUE if this user is designated as the primary instructor for the course.
@@ -37,8 +37,8 @@
 
 ## Lifecycle & Audit
 
-- **[ENROLLMENT_TIME](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-ENROLLMENT_TIME)** — Timestamp when the enrollment was created in Blackboard Learn.
-- **[MODIFIED_TIME](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-MODIFIED_TIME)** — Timestamp when the enrollment record was last updated in Blackboard Learn.
+- **[ENROLLMENT_TIME](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-ENROLLMENT_TIME)** — Timestamp when the enrollment was created in Blackboard LMS.
+- **[MODIFIED_TIME](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-MODIFIED_TIME)** — Timestamp when the enrollment record was last updated in Blackboard LMS.
 - **[ROW_INSERTED_TIME](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-ROW_INSERTED_TIME)** — Timestamp when the record was first written to Snowflake.
 - **[ROW_UPDATED_TIME](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-ROW_UPDATED_TIME)** — Timestamp of the most recent update to the record in Snowflake.
 - **[ROW_DELETED_TIME](https://illuminate.blackboard.com/dictionary/entries/entry/CDM_LMS-PERSON_COURSE-ROW_DELETED_TIME)** — Timestamp when the record was soft-deleted in Snowflake, reflecting removal from the Blackboard source.
@@ -67,4 +67,4 @@
 
 ## Supplementing Gaps with the REST API
 
-The enrollment-level fields above that are outside Illuminate's scope (e.g., availability override date, enrollment data source key) may be available directly from Blackboard Learn via the **Learn REST API** — e.g. `GET /learn/api/public/v1/courses/{courseId}/users/{userId}`. This is a live call against your Learn environment, not a Snowflake/Illuminate query, so it requires a registered REST integration with the appropriate entitlements and is best suited to one-off lookups or small-scale enrichment rather than bulk reporting. Verify current endpoint paths and versions against your Learn REST API documentation.
+The enrollment-level fields above that are outside Illuminate's scope (e.g., availability override date, enrollment data source key) may be available directly from Blackboard LMS via the **Blackboard LMS REST API** — e.g. `GET /learn/api/public/v1/courses/{courseId}/users/{userId}`. This is a live call against your LMS environment, not a Snowflake/Illuminate query, so it requires a registered REST integration with the appropriate entitlements and is best suited to one-off lookups or small-scale enrichment rather than bulk reporting. Verify current endpoint paths and versions against your Blackboard LMS REST API documentation.

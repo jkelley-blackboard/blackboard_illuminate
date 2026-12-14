@@ -8,7 +8,7 @@
 -- instructor click before the item disappeared?".
 --
 -- Input (edit the params CTE at the top):
---   - user_id        PERSON.STAGE:user_id (the Learn username),
+--   - user_id        PERSON.STAGE:user_id (the LMS username),
 --                    case-insensitive exact match. Required.
 --   - course_id      COURSE.COURSE_NUMBER, case-insensitive exact match.
 --                    NULL = everything the user did, in any course and
@@ -19,7 +19,7 @@
 --
 -- Output (one row per event, in time order):
 --     event_time_local   EVENT_TIME in report_tz, without an offset
---     session_id         DATA:sessionId, the Learn session
+--     session_id         DATA:sessionId, the LMS session
 --     event_seq          1, 2, 3 ... within the session
 --     secs_since_prev    whole seconds since the user's previous event in
 --                        the same session (NULL for the first). With
@@ -81,7 +81,7 @@
 
 WITH params AS (
     SELECT
-        'username'::VARCHAR         AS user_id,      -- Learn username (required)
+        'username'::VARCHAR         AS user_id,      -- LMS username (required)
         NULL::VARCHAR               AS course_id,    -- COURSE_NUMBER; NULL = all courses and outside courses
         '2026-12-07'::DATE          AS start_date,   -- inclusive, in report_tz
         '2026-12-13'::DATE          AS end_date,     -- inclusive, in report_tz

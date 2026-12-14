@@ -7,7 +7,7 @@
 -- reported login or answer "was this student in the course this week?".
 --
 -- Input (edit the params CTE at the top; NULL means "no filter"):
---   - user_id               PERSON.STAGE:user_id (the Learn username),
+--   - user_id               PERSON.STAGE:user_id (the LMS username),
 --                           case-insensitive exact match. Set this; NULL
 --                           reports every user and can be large.
 --   - activity_start        earliest FIRST_ACCESSED_TIME to count. The
@@ -30,7 +30,7 @@
 --
 -- Output (one row per user, course and week with activity, sorted by
 -- user, course ID, then week):
---     bb_user_id              Learn username, PERSON.STAGE:user_id
+--     bb_user_id              LMS username, PERSON.STAGE:user_id
 --     bb_course_id            COURSE.COURSE_NUMBER
 --     course_name             COURSE.NAME
 --     course_role             PERSON_COURSE.COURSE_ROLE (S, I, ...)
@@ -57,7 +57,7 @@
 
 WITH params AS (
     SELECT
-        'username'::VARCHAR                                   AS user_id,               -- Learn username; NULL = all users
+        'username'::VARCHAR                                   AS user_id,               -- LMS username; NULL = all users
         DATE_TRUNC('WEEK', CURRENT_DATE)::TIMESTAMP_LTZ       AS activity_start,         -- NULL = all history
         NULL::TIMESTAMP_LTZ                                   AS activity_end,           -- NULL = up to now
         NULL::VARCHAR                                         AS term_name,              -- NULL = all terms

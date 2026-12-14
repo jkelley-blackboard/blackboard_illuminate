@@ -13,7 +13,7 @@
 --     role or active/deleted state -- a person who is a student in
 --     the child course but a different role (or soft-deleted) in the
 --     parent course will still register as a merged-enrollment match.
---   - Uses course_role_source_code (raw Learn code) in one place
+--   - Uses course_role_source_code (raw LMS code) in one place
 --     instead of the CDM-normalized course_role used elsewhere in
 --     this repo; for 'S' they happen to coincide, but that's not
 --     guaranteed for every role.

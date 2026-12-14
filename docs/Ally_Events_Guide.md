@@ -8,7 +8,7 @@
 
 ## Overview
 
-`CDM_TLM.ALLY_EVENTS` is a telemetry stream of user interactions with Ally — the accessibility-checking product embedded in Blackboard Learn/Ultra. Every row is one discrete event: an instructor opening a feedback panel, applying a fix, downloading an alternative format, sorting a report table, and so on.
+`CDM_TLM.ALLY_EVENTS` is a telemetry stream of user interactions with Ally — the accessibility-checking product embedded in Blackboard LMS. Every row is one discrete event: an instructor opening a feedback panel, applying a fix, downloading an alternative format, sorting a report table, and so on.
 
 | Column | Notes |
 |---|---|
@@ -35,7 +35,7 @@ Every event type shares this outer shape. The event-specific payload lives in `D
 | `contextType` | Only `"course"` observed. Unconfirmed whether organizations report a different value — check `CDM_LMS.COURSE.STAGE:service_level` (`F`=course, `C`=organization) if you need to distinguish, as documented in [`ally_instructor_fixes_by_course_user.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/ally_instructor_fixes_by_course_user.sql). |
 | `date` | ISO-8601 UTC timestamp; redundant with `EVENT_TIME`. |
 | `environmentId` | Ally hosting region/environment, e.g. `"us-east-1:production"`. |
-| `instanceId` | Blackboard Learn deployment identifier. |
+| `instanceId` | Blackboard LMS deployment identifier. |
 | `objectId` | The content item this event is about, e.g. `"_1704847_1"`. **`null` for course/report-level events** (see catalog). Two sentinel-style patterns also observed: the literal `"content:irrelevant"` for course-level HTML checks (e.g. banner/syllabus contrast) not tied to a specific content item, and `"content:_<id>_1"` (e.g. `"content:_534698_1"`) for a specific HTML-fragment content block — seen on WYSIWYG fixes and alternative-format events. |
 | `objectType` | `image`, `document`, `pdf`, `presentation`, `html-fragment`, `html-page` observed; `null` when `objectId` is `null`. Not confirmed exhaustive — Ally supports other content types (audio, video, etc.) not seen in this sample. |
 | `productId` | Always `"ALLY"`. |

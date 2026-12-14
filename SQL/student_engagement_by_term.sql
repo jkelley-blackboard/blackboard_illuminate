@@ -8,7 +8,7 @@
 --
 -- Terms are selected by TERM.NAME (term_names CTE, case-insensitive).
 -- Illuminate's TERM has no external term key (batch_uid): its STAGE
--- holds only data_src_pk1, and SOURCE_ID is the Learn pk1. See
+-- holds only data_src_pk1, and SOURCE_ID is the LMS pk1. See
 -- mappings/TERM_Field_Reference.md. Courses with no term are excluded.
 --
 -- Population:

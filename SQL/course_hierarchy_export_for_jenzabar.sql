@@ -13,7 +13,7 @@
 
    Notes:
      - COURSE_ID is COURSE.course_number, the Course ID visible in Blackboard
-       Learn (not the Snowflake surrogate key).
+       LMS (not the Snowflake surrogate key).
      - PRIMARY_EXTERNAL_NODE_KEY is the institution hierarchy node's
        STAGE:batch_uid where INSTITUTION_HIERARCHY_COURSE.primary_ind = TRUE.
        A course can be associated with multiple nodes; only the primary

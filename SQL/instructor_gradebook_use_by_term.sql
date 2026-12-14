@@ -14,7 +14,7 @@
 --   - inst_grades_modified / inst_last_graded:
 --       Ultra-compatible proxy -- grades where THIS instructor is
 --       grade.modifier_person_id and grade.modifier_role = 'P'
---       (Learn's raw role code for Instructor). Works for both
+--       (the LMS's raw role code for Instructor). Works for both
 --       Original and Ultra since it comes off the grade row itself,
 --       not a course_tool_activity log entry. Blank modifier_role
 --       rows (bulk import/system) are excluded, so this only counts
@@ -114,7 +114,7 @@ modified_grades_cte AS (
     FROM cdm_lms.grade grd
     JOIN cdm_lms.gradebook gbk ON gbk.id = grd.gradebook_id
     WHERE grd.row_deleted_time IS NULL
-      AND grd.modifier_role = 'P'         -- Learn role code for Instructor
+      AND grd.modifier_role = 'P'         -- LMS role code for Instructor
       AND grd.modifier_person_id IS NOT NULL
     GROUP BY gbk.course_id, grd.modifier_person_id
 )

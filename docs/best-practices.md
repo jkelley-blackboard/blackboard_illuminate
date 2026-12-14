@@ -17,7 +17,7 @@ CDM refresh rates vary significantly by source:
 | CDM_CLB (Class Collaborate) | Every 2 hours |
 | CDM_MAP (Mapping) | Every 2 hours |
 | CDM_ALY (Ally) | Every 12 hours |
-| CDM_LMS (Blackboard Learn) | Overnight |
+| CDM_LMS (Blackboard LMS) | Overnight |
 | CDM_SIS (Anthology Student) | Daily at 8:00 AM UTC |
 
 Any entity created and deleted between refresh cycles will be invisible to that CDM entirely. When that entity already has activity captured in a higher-frequency CDM, joins across CDMs will produce unmatched records.
