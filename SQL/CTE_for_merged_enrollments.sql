@@ -37,7 +37,7 @@ WITH enrollment_map AS (
      -- return any of these        
      pc.course_id AS child_course_id,
      c.course_number AS child_course_number,
-     c.stage:batchUid::string AS child_batch_uid
+     c.stage:batch_uid::string AS child_batch_uid
 
     FROM cdm_lms.person_course pc
     INNER JOIN cdm_lms.course c ON pc.course_id = c.id
