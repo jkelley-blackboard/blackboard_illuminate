@@ -8,7 +8,7 @@ This guide is for anyone who writes Illuminate SQL against `CDM_LMS` and needs t
 
 ## Contents
 
-1. [How merged courses work](#how-merged-courses-work): parent and child courses in Learn, and where activity happens.
+1. [How merged courses work](#how-merged-courses-work): parent and child courses in Blackboard LMS, and where activity happens.
 2. [How Illuminate stores a merged course](#how-illuminate-stores-a-merged-course): the one link Illuminate keeps, and the one it doesn't.
 3. [A worked example](#a-worked-example): three sections merged into one shell, row by row.
 4. [How the CTE finds the child course](#how-the-cte-finds-the-child-course): the join, step by step.
@@ -20,18 +20,18 @@ This guide is for anyone who writes Illuminate SQL against `CDM_LMS` and needs t
 
 ## How merged courses work
 
-A *merged course* is a set of Learn courses where several *child courses* (usually SIS sections) are attached to one *parent course*. Institutions merge sections so one instructor can teach several sections in a single course shell. Learn also calls this cross-listing.
+A *merged course* is a set of Blackboard LMS courses where several *child courses* (usually SIS sections) are attached to one *parent course*. Institutions merge sections so one instructor can teach several sections in a single course shell. The LMS also calls this cross-listing.
 
-Three facts about Learn drive everything else in this guide:
+Three facts about the LMS drive everything else in this guide:
 
-- **Enrollments are copied up.** When a student is enrolled in a child course, Learn also gives them an enrollment in the parent course. The student keeps both enrollment records.
+- **Enrollments are copied up.** When a student is enrolled in a child course, the LMS also gives them an enrollment in the parent course. The student keeps both enrollment records.
 - **Students work in the parent.** The child course is hidden from students. Content, submissions, grades and course activity all belong to the parent course.
-- **Learn remembers the source, Illuminate doesn't.** In Learn, the copied parent enrollment carries a pointer to the child course it came from. Illuminate doesn't bring that pointer across (next section).
+- **The LMS remembers the source, Illuminate doesn't.** In the LMS, the copied parent enrollment carries a pointer to the child course it came from. Illuminate doesn't bring that pointer across (next section).
 
 So for a merged course, almost everything you'd report on (activity, grades, submissions) sits on the parent course, while the section a student registered for sits on the child course.
 
 ```
-                Learn                                   What the student sees
+            Blackboard LMS                              What the student sees
   ┌──────────────────────────────────┐
   │ BIO101-MERGED  (parent)          │ ◄─────────────── the only course in their list
   │  content, grades, activity       │
@@ -49,7 +49,7 @@ Illuminate keeps the course-to-course link but not the enrollment-to-course link
 
 | What | Where it is in Illuminate |
 |---|---|
-| Which parent a child course belongs to | `CDM_LMS.COURSE.COURSE_PARENT_ID` on the child row, pointing at the parent's `COURSE.ID`. `STAGE:crsmain_parent_pk1` holds the same link as a Learn `pk1`. |
+| Which parent a child course belongs to | `CDM_LMS.COURSE.COURSE_PARENT_ID` on the child row, pointing at the parent's `COURSE.ID`. `STAGE:crsmain_parent_pk1` holds the same link as an LMS `pk1`. |
 | A student's enrollment in the child course | A `CDM_LMS.PERSON_COURSE` row for the child course. |
 | The same student's copied enrollment in the parent course | A second `PERSON_COURSE` row, for the parent course. |
 | Which child course a parent enrollment came from | **Not stored.** `PERSON_COURSE` has no child-course column, and its `STAGE` holds only `pk1`. |
@@ -87,9 +87,9 @@ Three sections of Biology 101 are merged into one shell taught by Dr. Lee. The n
 | ID | Person | COURSE_ID | Role | How the row got there |
 |---|---|---|---|---|
 | 5001 | Ana Diaz | 901 | S | SIS enrolled her in section 01 |
-| 5002 | Ana Diaz | 900 | S | Learn copied it to the parent |
+| 5002 | Ana Diaz | 900 | S | The LMS copied it to the parent |
 | 5003 | Ben Okafor | 902 | S | SIS enrolled him in section 02 |
-| 5004 | Ben Okafor | 900 | S | Learn copied it to the parent |
+| 5004 | Ben Okafor | 900 | S | The LMS copied it to the parent |
 | 5005 | Dr. Lee | 900 | P | Enrolled directly in the parent |
 
 Row 5002 says only "Ana is a student in BIO101-MERGED". To recover her section, the CTE looks for another enrollment of Ana's in a course whose `COURSE_PARENT_ID` is 900, and finds row 5001 in BIO101-01.
@@ -162,7 +162,7 @@ Use this pattern whenever you report activity, grades or enrollment counts for m
 | Table | Field | Role in merged courses |
 |---|---|---|
 | `CDM_LMS.COURSE` | `COURSE_PARENT_ID` | On a child course, the parent's `COURSE.ID`. NULL on parents and unmerged courses. |
-| `CDM_LMS.COURSE` | `STAGE:crsmain_parent_pk1` | The parent's Learn `pk1`; the source value for `COURSE_PARENT_ID`. |
+| `CDM_LMS.COURSE` | `STAGE:crsmain_parent_pk1` | The parent's LMS `pk1`; the source value for `COURSE_PARENT_ID`. |
 | `CDM_LMS.COURSE` | `COURSE_NUMBER` | The visible Course ID; what the CTE returns as the child or parent course ID. |
 | `CDM_LMS.COURSE` | `STAGE:batch_uid` | The external course key, usually the SIS section key on child courses. |
 | `CDM_LMS.PERSON_COURSE` | `ID` | The enrollment key the CTE joins on (`parent_person_course_id`). |
@@ -178,7 +178,7 @@ Field details: [COURSE field reference](https://github.com/jkelley-blackboard/bl
 | Merged course | A parent course plus the child courses attached to it. Also called a cross-listed course. |
 | Parent course | The course students use. `COURSE_PARENT_ID` is NULL. |
 | Child course | A section attached to a parent. Hidden from students; holds the SIS enrollment. |
-| Copied enrollment | The parent-course enrollment Learn creates for each child-course enrollment. |
+| Copied enrollment | The parent-course enrollment the LMS creates for each child-course enrollment. |
 | Direct enrollment | A parent-course enrollment with no child behind it, such as the instructor's. |
 | Reporting course ID | The course an enrollment is reported under: the child course if one was found, otherwise the course itself. |
 
