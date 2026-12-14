@@ -140,9 +140,9 @@ LEFT JOIN enrollment_map em ON em.parent_person_course_id = pc.id
 |---|---|---|
 | 1 | Takes each enrollment and its course | Ana's row 5001, in BIO101-01 |
 | 2 | Keeps only enrollments in child courses (`course_parent_id IS NOT NULL`) | BIO101-01 is a child course, so row 5001 stays |
-| 3 | Keeps only current student enrollments (role `S`, enabled, not deleted) | Row 5001 is a current student enrollment |
+| 3 | Keeps only current student enrollments: role `S`, `ACTIVE = 1` (the enrollment is both enabled and available) and not deleted | Row 5001 is a current student enrollment |
 | 4 | Looks up the parent course (`parentc.id = c.course_parent_id`) | Finds BIO101-MERGED (900) |
-| 5 | Finds the same person's enrollment in that parent course | Finds row 5002. This is the match. |
+| 5 | Finds the same person's enrollment in that parent course, if it's also active and not deleted | Finds row 5002. This is the match. |
 | 6 | Returns the parent enrollment's ID, with the section's course ID and SIS key | 5002 goes with BIO101-01 |
 
 **Part 2, the main query,** starts with parent enrollments and adds the section to each:
@@ -164,13 +164,15 @@ On the demo site, every section enrollment had a matching parent enrollment. Fou
 
 | What happened | What the query gives you | What to do |
 |---|---|---|
-| A person is in two sections of the same parent. For example, they changed sections and the old enrollment wasn't removed. | Two rows for the same parent enrollment, one for each section | Pick one (for example, the newest by `ENROLLMENT_TIME`), or count each parent enrollment once |
+| A person is in two active sections of the same parent. For example, an instructor who teaches both, or a student whose old section was never ended. | Two rows for the same parent enrollment, one for each section | Pick one (for example, the newest by `ENROLLMENT_TIME`), or count each parent enrollment once |
+| A student changed sections, and the old section enrollment was deleted, disabled or made unavailable | One row, for the new section only, because the query skips section enrollments that aren't active | Nothing. This is the result you want. |
+| The parent enrollment is disabled, but the section enrollment is still active. The demo site had 27 of these. | One row, with FALSE and the parent course, because the query skips parent enrollments that aren't active. The person still appears, because the main query lists every parent enrollment. | If your report should only include people who can get into the course, add `ACTIVE = 1` to the main query |
 | Someone was enrolled straight into the parent: instructors, teaching assistants, people added by hand | One row, with FALSE and the parent course | This is expected. If your report is students only, filter by role. |
 | The person is a student in the section but has a different role in the parent | Still a match, because the query doesn't check the role in the parent | Add a role filter for the parent enrollment (`parentpc`) |
-| An enrollment or a course was deleted | Deleted parent enrollments and courses can still show up, because the main query doesn't filter them out | Add `row_deleted_time IS NULL`, or `ACTIVE = 1`, for the enrollments and courses |
+| An enrollment or a course was deleted | The CTE skips deleted enrollments, but the main query doesn't. Deleted parent enrollments and courses can still show up. | Add `row_deleted_time IS NULL`, and `ACTIVE = 1` if you want, to the enrollments and courses in the main query |
 | A section was taken out of the merge | Its `COURSE_PARENT_ID` goes back to NULL, so it no longer links to the parent | Report on the current setup, or keep your own dated copy of which sections were merged |
 
-The SQL file leaves these filters out on purpose, and its header lists them. It shows how the match works. It isn't a finished report.
+The SQL file leaves the main query's filters out on purpose, and its header lists them. It shows how the match works. It isn't a finished report.
 
 ## Use the query in a report
 
@@ -178,7 +180,7 @@ Use these steps when you report activity, grades or enrollment counts for merged
 
 1. Copy the `enrollment_map` CTE to the top of your query.
 2. Change the role filter in the CTE to match the people you want. For students, use `pc.student_ind = TRUE` instead of the role code, because it leaves out Student Preview users.
-3. Add filters for deleted and inactive records to the parent enrollment and the courses (see the previous table).
+3. Add filters for deleted and inactive records to the main query: the parent enrollment and the courses (see the previous table). The CTE already has them.
 4. Join your data (for example `CDM_LMS.COURSE_ACTIVITY`) to the parent course and the parent enrollment, the same way you normally would.
 5. Add `enrollment_map` with a `LEFT JOIN` on the parent enrollment's `PERSON_COURSE.ID`. Group your results by `COALESCE(em.child_course_number, c.course_number)`. This uses the section when there is one, and the course otherwise.
 6. To check your results, count the rows with and without the `enrollment_map` join. If there are more rows with the join, some people are in two sections of the same parent (first row of the previous table).
@@ -195,6 +197,7 @@ Use these steps when you report activity, grades or enrollment counts for merged
 | `CDM_LMS.COURSE` | `STAGE:batch_uid` | The course's external key. On a section, this is usually its SIS key. |
 | `CDM_LMS.PERSON_COURSE` | `ID` | The enrollment's ID. The query joins on it (`parent_person_course_id`). |
 | `CDM_LMS.PERSON_COURSE` | `PERSON_ID`, `COURSE_ID` | Who is enrolled, and in which course. The query uses them to match a section enrollment to a parent enrollment. |
+| `CDM_LMS.PERSON_COURSE` | `ACTIVE` | `1` when the enrollment is both enabled and available. The CTE requires it on both the section and the parent enrollment. |
 | `CDM_LMS.PERSON_COURSE` | `STAGE` | Holds only the LMS's own ID for the enrollment. Nothing in it says which section a parent enrollment came from. |
 
 More detail: [COURSE field reference](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/mappings/COURSE_Field_Reference.md), [PERSON_COURSE field reference](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/mappings/PERSON_COURSE_Field_Reference.md).

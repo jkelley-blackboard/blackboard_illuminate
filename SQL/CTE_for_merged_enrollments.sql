@@ -10,9 +10,11 @@
 --     courses can appear in the output as written.
 --   - enrollment_map filters the CHILD enrollment to course_role_
 --     source_code = 'S', but never checks the PARENT enrollment's
---     role or active/deleted state -- a person who is a student in
---     the child course but a different role (or soft-deleted) in the
---     parent course will still register as a merged-enrollment match.
+--     role -- a person who is a student in the child course but a
+--     different role in the parent course will still register as a
+--     merged-enrollment match. Both enrollments must be ACTIVE = 1
+--     and not deleted to match; a person whose parent enrollment is
+--     disabled falls through to the outer query unmatched.
 --   - Uses course_role_source_code (raw LMS code) in one place
 --     instead of the CDM-normalized course_role used elsewhere in
 --     this repo; for 'S' they happen to coincide, but that's not
@@ -26,6 +28,10 @@
 -- Updated : 2026-08-21 -- converted header to the repo-wide standard and
 --           added the EXAMPLE/ILLUSTRATIVE caveat above documenting the
 --           filters this file intentionally omits; logic unchanged.
+-- Updated : 2026-12-14 -- child and parent enrollments in enrollment_map
+--           now require ACTIVE = 1 and no row_deleted_time. The child
+--           check was enabled_ind only, so an unavailable old section
+--           still matched; the parent was not checked at all.
 -- (c) Blackboard Inc. All rights reserved.
 -- Provided as-is without support or warranty of any kind.
 -- ============================================================
@@ -50,11 +56,13 @@ WITH enrollment_map AS (
     INNER JOIN cdm_lms.person_course parentpc
         ON parentpc.course_id = parentc.id
         AND parentpc.person_id = pc.person_id
+        AND parentpc.active = 1                -- Parent enrollment enabled and available
+        AND parentpc.row_deleted_time IS NULL  -- Parent enrollment not deleted
 
     WHERE  pc.course_role_source_code IN ('S') -- Students only
         AND c.course_parent_id IS NOT NULL  --CTE only looks at child courses
-        AND pc.enabled_ind = TRUE  -- Valid, non-deleted child enrollment
-        AND pc.row_deleted_time IS NULL
+        AND pc.active = 1  -- Child enrollment enabled and available
+        AND pc.row_deleted_time IS NULL  -- Child enrollment not deleted
         -- for large data set apply addtional filters on the set of children  (ex. c.created_time)
 )
 SELECT
