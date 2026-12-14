@@ -160,7 +160,7 @@ Courses that aren't merged also go through the main query. Their enrollments com
 
 The query matches on two things only: the person and the parent course. In a few cases the answer may not be what you expect.
 
-On the demo site, every section enrollment had a matching parent enrollment. Four people were enrolled in two sections of the same parent course.
+On the demo site, every section enrollment had a matching parent enrollment. Four people were enrolled in more than one section of the same parent course, and all of them were instructors or teaching assistants who teach several sections. The query only looks at students, so they don't cause duplicate rows. If you change the query to include instructors, each of them gets one row per section (first row of the table below).
 
 | What happened | What the query gives you | What to do |
 |---|---|---|
