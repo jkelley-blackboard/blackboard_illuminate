@@ -5,6 +5,8 @@
    Author: Jeff Kelley, Principal Solutions Engineer, Blackboard Inc.
            jeff.kelley@blackboard.com
    Date:   2026-03-25
+   Updated: 2026-12-15 -- qualified table references with the CDM_LMS schema
+            (the query failed unless the session's current schema was CDM_LMS)
 
    Description:
      Generates Snapshot-SIS-like extracts based on available Illuminate data.
@@ -35,10 +37,10 @@ SELECT
     END                                AS "ROW_STATUS",
     crs.stage:data_src_batchuid::TEXT  AS "DATA_SOURCE_KEY",
     tr.name                            AS "_TERM_NAME"   -- term batch_uid not available in Illuminate
-FROM course crs
-LEFT JOIN term tr
+FROM CDM_LMS.course crs
+LEFT JOIN CDM_LMS.term tr
     ON tr.id = crs.term_id
-LEFT JOIN course crsparent
+LEFT JOIN CDM_LMS.course crsparent
     ON crsparent.id = crs.course_parent_id
 WHERE crs.row_deleted_time IS NULL
   AND crs.stage:service_level = 'F'
