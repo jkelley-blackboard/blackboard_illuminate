@@ -19,7 +19,7 @@ Personal collection of SQL queries, field references, and integration guides for
 | `SQL/Data_Monitoring/` | CDM insert freshness monitoring queries |
 | `SQL/Snapshot_Equivalents/` | Snapshot-style data extracts |
 | `docs/` | Integration guides and connection documentation |
-| `mappings/` | Field references for core CDM tables (PERSON, COURSE, PERSON_COURSE, TERM) |
+| `mappings/` | Field references for core CDM tables (PERSON, COURSE, PERSON_COURSE, TERM) and `CDM_TLM.ULTRA_EVENTS` |
 
 ---
 

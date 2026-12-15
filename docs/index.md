@@ -24,6 +24,7 @@ Column-level documentation for core CDM tables, with links to the Illuminate Dat
 - [COURSE](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/mappings/COURSE_Field_Reference.md) — Course and organization records
 - [PERSON_COURSE](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/mappings/PERSON_COURSE_Field_Reference.md) — Enrollment records
 - [TERM](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/mappings/TERM_Field_Reference.md) — Term/semester records
+- [ULTRA_EVENTS](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/mappings/ULTRA_EVENTS_Field_Reference.md) (`CDM_TLM`): Ultra interface clicks, page views and the keys inside `DATA`
 
 ---
 
