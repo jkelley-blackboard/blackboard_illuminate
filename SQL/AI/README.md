@@ -6,12 +6,12 @@ Each query has a `params` CTE at the top for the reporting window and other sett
 
 | File | Description |
 |---|---|
-| `AI_Conversations.sql` | Instructors who have at least one AI Conversation-type assessment question in an Ultra course. |
-| `AI_Conversation_Use_Counter.sql` | Per-course count of AI Conversation "send" click events and distinct assessments used, from Ultra Events telemetry. |
-| `AI_Conversation_Use_By_Assessment.sql` | Per course and assessment: AI Conversation student messages, students and first and last activity. The assessment-level version of `AI_Conversation_Use_Counter.sql`, with Student Preview activity removed. |
-| `AVA_Grading_Feedback_Use.sql` | Per course and grader: AVA "Summarize rubric feedback" and "Rewrite feedback" requests, and how often the suggestion was kept, discarded or regenerated. |
-| `AVA_Playground_Use.sql` | Per person: AVA AI Playground visits, messages sent, models chosen and institution role. Playground events carry no course context. |
-| `AI_Design_Assistant_Use.sql` | Per course, instructor and AI Design Assistant tool (course structure, test questions, assessments, AI Conversations, rubrics, discussions, journals, flashcards, question banks, knowledge checks): times the generator was used, generated content added or discarded, and generate clicks. For course structure and test questions, also the number of AI items the adds created (learning modules, questions), matched by time. Other tools count batches, not individual items, and nothing says what was generated. |
+| `ai_conversations.sql` | Instructors who have at least one AI Conversation-type assessment question in an Ultra course. |
+| `ai_conversation_use_counter.sql` | Per-course count of AI Conversation "send" click events and distinct assessments used, from Ultra Events telemetry. |
+| `ai_conversation_use_by_assessment.sql` | Per course and assessment: AI Conversation student messages, students and first and last activity. The assessment-level version of `ai_conversation_use_counter.sql`, with Student Preview activity removed. |
+| `ava_grading_feedback_use.sql` | Per course and grader: AVA "Summarize rubric feedback" and "Rewrite feedback" requests, and how often the suggestion was kept, discarded or regenerated. |
+| `ava_playground_use.sql` | Per person: AVA AI Playground visits, messages sent, models chosen and institution role. Playground events carry no course context. |
+| `ai_design_assistant_use.sql` | Per course, instructor and AI Design Assistant tool (course structure, test questions, assessments, AI Conversations, rubrics, discussions, journals, flashcards, question banks, knowledge checks): times the generator was used, generated content added or discarded, and generate clicks. For course structure and test questions, also the number of AI items the adds created (learning modules, questions), matched by time. Other tools count batches, not individual items, and nothing says what was generated. |
 
 For Ultra Events queries that aren't about AI (a user's clickstream, who converted or deleted course content), see the "Ultra Events" section of the [SQL README](../README.md).
 

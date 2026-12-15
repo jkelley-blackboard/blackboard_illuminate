@@ -37,9 +37,9 @@ AVA has four features, described in [AVA - AI Virtual Assistant](https://help.an
 
 | Feature | You can report | You can't report | Query |
 |---|---|---|---|
-| **Summarize rubric feedback** | Requests per grader, course, assessment and attempt; how often the suggestion was kept, discarded or regenerated; first and last use | The summary text; whether the grader edited it after keeping it | [`AVA_Grading_Feedback_Use.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/AVA_Grading_Feedback_Use.sql) |
-| **Rewrite feedback** | The same as above: requests, kept, discarded, regenerated | The grader's original text or the rewrite | [`AVA_Grading_Feedback_Use.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/AVA_Grading_Feedback_Use.sql) |
-| **AI Playground** | People who opened it, visits, messages sent, AI models chosen, split by institution role | Conversation content; any breakdown by course | [`AVA_Playground_Use.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/AVA_Playground_Use.sql) |
+| **Summarize rubric feedback** | Requests per grader, course, assessment and attempt; how often the suggestion was kept, discarded or regenerated; first and last use | The summary text; whether the grader edited it after keeping it | [`ava_grading_feedback_use.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/ava_grading_feedback_use.sql) |
+| **Rewrite feedback** | The same as above: requests, kept, discarded, regenerated | The grader's original text or the rewrite | [`ava_grading_feedback_use.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/ava_grading_feedback_use.sql) |
+| **AI Playground** | People who opened it, visits, messages sent, AI models chosen, split by institution role | Conversation content; any breakdown by course | [`ava_playground_use.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/ava_playground_use.sql) |
 | **AVA Responses to Students** | Courses where someone changed the setting, who changed it and when | Whether the setting is on; which replies AVA drafted; whether the instructor sent a draft unchanged; message text | Discovery query below, filtered to `course.tool.ai-messages` |
 
 ---
@@ -104,8 +104,8 @@ To get the grader's course role, join the person and course to `CDM_LMS.PERSON_C
 
 | File | Answers |
 |---|---|
-| [`AVA_Grading_Feedback_Use.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/AVA_Grading_Feedback_Use.sql) | Per course and grader: summarize and rewrite requests, how many were kept, discarded or regenerated, distinct assessments and attempts, first and last use |
-| [`AVA_Playground_Use.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/AVA_Playground_Use.sql) | Per person: AI Playground visits, messages sent, models chosen and institution role |
+| [`ava_grading_feedback_use.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/ava_grading_feedback_use.sql) | Per course and grader: summarize and rewrite requests, how many were kept, discarded or regenerated, distinct assessments and attempts, first and last use |
+| [`ava_playground_use.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/ava_playground_use.sql) | Per person: AI Playground visits, messages sent, models chosen and institution role |
 
 ### Find the AVA events in your instance
 
@@ -138,5 +138,5 @@ Two other AI features are reported separately and aren't part of AVA. Keep them 
 
 | Feature | What Illuminate has | Where to look |
 |---|---|---|
-| **AI Conversation** (an assessment question type) | Which instructors built one; student messages sent per course and assessment. No transcript. | [`AI_Conversations.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/AI_Conversations.sql), [`AI_Conversation_Use_Counter.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/AI_Conversation_Use_Counter.sql), [`AI_Conversation_Use_By_Assessment.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/AI_Conversation_Use_By_Assessment.sql) |
-| **AI Design Assistant** (course building) | A per-item flag, `CDM_LMS.COURSE_ITEM.AI_STATUS`. Ultra Events clicks for each generator: used, added to the course, discarded. For course structure and test questions, the number of AI items created, matched to the add by time. Otherwise batches only: no generated text and no item-level choices | Blackboard's AI Design Assistant Adoption Report in Illuminate, and [`AI_Design_Assistant_Use.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/AI_Design_Assistant_Use.sql) |
+| **AI Conversation** (an assessment question type) | Which instructors built one; student messages sent per course and assessment. No transcript. | [`ai_conversations.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/ai_conversations.sql), [`ai_conversation_use_counter.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/ai_conversation_use_counter.sql), [`ai_conversation_use_by_assessment.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/ai_conversation_use_by_assessment.sql) |
+| **AI Design Assistant** (course building) | A per-item flag, `CDM_LMS.COURSE_ITEM.AI_STATUS`. Ultra Events clicks for each generator: used, added to the course, discarded. For course structure and test questions, the number of AI items created, matched to the add by time. Otherwise batches only: no generated text and no item-level choices | Blackboard's AI Design Assistant Adoption Report in Illuminate, and [`ai_design_assistant_use.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/ai_design_assistant_use.sql) |

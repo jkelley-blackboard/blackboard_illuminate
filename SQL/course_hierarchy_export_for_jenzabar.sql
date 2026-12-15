@@ -17,13 +17,13 @@
      - PRIMARY_EXTERNAL_NODE_KEY is the institution hierarchy node's
        STAGE:batch_uid where INSTITUTION_HIERARCHY_COURSE.primary_ind = TRUE.
        A course can be associated with multiple nodes; only the primary
-       association is returned here. See SNAPSHOT_course_association.sql
+       association is returned here. See snapshot_course_association.sql
        for the full (non-primary-only) association list.
      - LEFT JOINs are used so courses with no primary hierarchy association
        still appear, with PRIMARY_EXTERNAL_NODE_KEY = NULL. Change to INNER
        JOINs if only mapped courses should be included.
      - service_level = 'F' restricts results to standard Full courses,
-       matching SNAPSHOT_courses.sql. Remove/adjust if Organizations,
+       matching snapshot_courses.sql. Remove/adjust if Organizations,
        Programs, etc. should also be included.
 
    Disclaimer:

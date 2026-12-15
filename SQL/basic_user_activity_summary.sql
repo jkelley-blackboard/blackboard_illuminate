@@ -7,7 +7,7 @@
 --          and interaction totals.
 -- Notes  : This is a minimal starting point. For a version with
 --          submissions, grades, and parameterized filters, see
---          MultiCourseUserParticipation_20260424.sql and
+--          multi_course_user_participation.sql and
 --          student_course_summary.sql in this directory.
 -- See    : docs/Activity_Tracking_Guide.md
 -- Author : Jeff Kelley, Principal Solutions Engineer, Blackboard Inc.

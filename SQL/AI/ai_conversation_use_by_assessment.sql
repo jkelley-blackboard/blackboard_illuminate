@@ -4,7 +4,7 @@
 -- Student message count, student count and first/last activity for
 -- AI Conversations in Blackboard Ultra, per course and assessment,
 -- from AI chat send events in ULTRA_EVENTS. Assessment-level version
--- of AI_Conversation_Use_Counter.sql; same event ids and filters.
+-- of ai_conversation_use_counter.sql; same event ids and filters.
 --
 -- The send button's analytics id was renamed in 2026 (old id last
 -- seen 2026-06-23, new id from 2026-09-30), so both are counted.

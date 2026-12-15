@@ -8,7 +8,7 @@ This guide is for people who write SQL against Illuminate data and need to repor
 
 - how Illuminate stores a merged course,
 - why a student's enrollment in the merged course doesn't tell you which section they signed up for,
-- how the query in [`CTE_for_merged_enrollments.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/CTE_for_merged_enrollments.sql) finds that section for you.
+- how the query in [`cte_for_merged_enrollments.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/cte_for_merged_enrollments.sql) finds that section for you.
 
 ## Contents
 

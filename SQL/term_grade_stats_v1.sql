@@ -1,7 +1,7 @@
 /* ============================================================================================
    QUERY: Course Grade Metrics (Non-Final Grade Counts + Final-Grade Stats)  [DEPRECATED]
 
-   DEPRECATED: use SQL/Term_Grade_Stats_20260202_v2.sql instead. It is the same
+   DEPRECATED: use SQL/term_grade_stats.sql instead. It is the same
    report, with stricter roster filtering. This file is kept for reference only
    and is no longer updated.
 

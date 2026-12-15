@@ -37,7 +37,7 @@ ULTRA_EVENTS has no `ROW_UPDATED_TIME` or `ROW_DELETED_TIME`, so there is no del
 
 - **DATA:objectId**: What the event was about. Its meaning depends on the event type:
   - On `PAGE_VIEW` rows it is the page path, for example `/courses/_12345_1/outline`.
-  - On `CLICK`, `CHANGE` and `PANEL_CLOSED` rows it is an analytics tag naming the control, for example `base.nav.navigation.institution`. The [AVA Reporting Guide](../docs/AVA_Reporting_Guide.md) lists the tags for AVA features; `SQL/ultra_activity_audit_example_courseConvert.sql` and `SQL/ultra_activity_audit_example_itemDelete.sql` show how to find and use a tag.
+  - On `CLICK`, `CHANGE` and `PANEL_CLOSED` rows it is an analytics tag naming the control, for example `base.nav.navigation.institution`. The [AVA Reporting Guide](../docs/AVA_Reporting_Guide.md) lists the tags for AVA features; `SQL/ultra_activity_audit_example_course_convert.sql` and `SQL/ultra_activity_audit_example_item_delete.sql` show how to find and use a tag.
 - **DATA:interactionUrl**: The full browser URL when the event happened, including any query parameters. Useful for pulling IDs that aren't in other keys, such as the assessment, student and attempt in a grading URL.
 - **DATA:interactionContext**: An optional object with extra detail about the event. On about a third of rows. The most common shape is `{"content": {"id": "_123456_1"}}`, the course content item involved, on clicks and page views. Other keys appear on a small number of rows and vary by feature.
 

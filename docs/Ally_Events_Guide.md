@@ -138,7 +138,7 @@ Every earlier sample had `ruleName` present on `ALTERED_THROUGH_INSTRUCTOR_FEEDB
 |---|---|
 | [`ally_instructor_fixes_by_course_user.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/ally_instructor_fixes_by_course_user.sql) | `ALTERED_THROUGH_INSTRUCTOR_FEEDBACK` rolled up by course/user, with `alterationType` breakdown and identifier-join caveats. |
 
-For the sibling telemetry table (`CDM_TLM.ULTRA_EVENTS`, non-Ally Ultra UI analytics events), see [`ultra_activity_audit_example_courseConvert.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/ultra_activity_audit_example_courseConvert.sql) and [`AI_Conversation_Use_Counter.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/AI_Conversation_Use_Counter.sql) — same `DATA` VARIANT pattern, different event catalog.
+For the sibling telemetry table (`CDM_TLM.ULTRA_EVENTS`, non-Ally Ultra UI analytics events), see [`ultra_activity_audit_example_course_convert.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/ultra_activity_audit_example_course_convert.sql) and [`ai_conversation_use_counter.sql`](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/SQL/AI/ai_conversation_use_counter.sql) — same `DATA` VARIANT pattern, different event catalog.
 
 ### Discovery query — run this periodically to extend this guide
 

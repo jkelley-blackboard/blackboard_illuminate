@@ -32,7 +32,7 @@
 -- Date    : 2025-10-08
 -- Updated : 2026-08-21 -- moved the AI-chat-send event id and the activity
 --           start date into a params CTE at the top, matching the
---           convention established in AI_Conversations.sql.
+--           convention established in ai_conversations.sql.
 -- Updated : 2026-10-21 -- added the new send id
 --           ai.chat.conversation.dialog.sendButton alongside
 --           ai.chat.chat.controls.send.
