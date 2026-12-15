@@ -59,6 +59,53 @@ AI and AVA queries, most of which also read Ultra Events, are in [AI/](AI/README
 | `ultra_events_user_course_clickstream.sql` | One user's Ultra Events in one course (or everywhere) over a date range, event by event: page views and clicks in order, with session, seconds since the previous event, page URL and IP address. Input is username, course ID and date range. |
 | `ultra_activity_audit_example_item_delete.sql` | Companion to `deleted_items_audit.sql` — that query only shows who *created* a deleted item, not who deleted it. Aggregates Ultra Events delete-confirmation clicks (single-item or bulk-edit) by course/day to surface candidate deleters per item; header explains why the telemetry can't be joined at item-level precision and how to read multiple-candidate results. |
 
+## Conventions
+
+These keep the queries easy to find, adapt and check. Follow them when you add or change a query.
+
+### File names
+
+| Rule | Example |
+|---|---|
+| Lowercase `snake_case`, ending in `.sql`. No spaces, hyphens or capitals. | `student_engagement_by_term.sql` |
+| No dates in the name. The date goes in the file header, as `Date`, and each later change as an `Updated` line. | `-- Date   : 2026-03-03` |
+| Name the result, not the technique: what the query returns, and its scope where it helps. | `instructor_gradebook_use_by_term.sql` |
+| A newer version takes the plain name. An older version that is kept gets a `_v1` (`_v2`, ...) suffix and a deprecation note in its header and in the table above. | `term_grade_stats.sql`, `term_grade_stats_v1.sql` |
+| Put a query in a subfolder only when it belongs to a group with its own README (`AI/`, `Data_Monitoring/`, `Snapshot_Equivalents/`). | `AI/ava_playground_use.sql` |
+
+### Settings in a params CTE
+
+Put every value a reader is expected to change (terms, courses, users, dates, switches) in a one-row CTE named `params`, first in the `WITH` list, so the query runs as-is in a Snowflake worksheet and its settings sit in one place.
+
+```sql
+WITH params AS (
+    SELECT
+        '2026 Spring%'::VARCHAR        AS term_name_pattern,  -- TERM.NAME LIKE pattern
+        '2026-01-01'::TIMESTAMP_LTZ    AS activity_start,     -- start of the reporting window
+        NULL::VARCHAR                  AS user_id_pattern,    -- NULL = all users
+        TRUE                           AS final_grades_only   -- FALSE = every gradebook item
+),
+...
+SELECT ...
+FROM CDM_LMS.COURSE c
+CROSS JOIN params
+WHERE c.row_deleted_time IS NULL
+  AND (params.user_id_pattern IS NULL OR p.stage:user_id::string LIKE params.user_id_pattern)
+```
+
+| Rule | Detail |
+|---|---|
+| One column per setting | Cast each value to its type (`::VARCHAR`, `::DATE`, `::TIMESTAMP_LTZ`) and end the line with a comment saying what it does and, where useful, an example. |
+| Name by meaning | `_pattern` for a `LIKE` pattern, `_start`/`_end` or `_after`/`_before` for a window, a plain name for a single value, a yes/no name for a switch (`final_grades_only`). |
+| Optional filters | Use `NULL` for "no filter", say so in the comment, and test it with `(params.x IS NULL OR ...)`. |
+| Lists of values | Put a list (several terms, for example) in its own `VALUES` CTE next to `params`, as `student_engagement_by_term.sql` does. |
+| Joining | Bring the settings in with `CROSS JOIN params` in each CTE or `SELECT` that uses them, and refer to them as `params.<name>`. |
+| Defaults | Defaults are examples. Choose values that show the query working, and never a real institution's course, user or term names. |
+
+Two kinds of query have no `params` CTE on purpose: the `basic_*` starter queries, which stay as short as possible, and extracts with nothing to adjust, such as the Snapshot queries. `instructor_discussion_submissions.sql` still uses `{placeholder}` values; for new queries, use a `params` CTE instead. To fill placeholders from the command line, see `run_sql.py --param` in [scripts/README.md](../scripts/README.md).
+
+Before you commit, check that every query still compiles with `python scripts/run_sql.py --check SQL`.
+
 ## Renamed files
 
 On 2026-12-15 every query file was renamed to lowercase `snake_case`, with the date removed from the name (each file's header still carries its date). If an old link no longer works, find the new name here.
