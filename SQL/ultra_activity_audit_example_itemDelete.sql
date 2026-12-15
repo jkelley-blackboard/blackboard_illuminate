@@ -10,7 +10,7 @@
 --          jeff.kelley@blackboard.com
 -- Date   : 2026-07-21
 -- Updated: 2026-12-15 -- moved the course and item name filters into a
---          params CTE
+--          params CTE; candidate list now sorted by user ID
 -- (c) Blackboard Inc. All rights reserved.
 -- Provided as-is without support or warranty of any kind.
 --
@@ -78,7 +78,7 @@ SELECT
   ci.name                  AS item_name,
   ci.item_type,
   ci.row_deleted_time      AS lms_deletion_snapshot_time,    -- when the nightly CDM_LMS snapshot first showed the item gone
-  LISTAGG(DISTINCT per.stage['user_id']::text, ', ') AS candidate_deleters,  -- one name = confident answer; multiple = see note above
+  LISTAGG(DISTINCT per.stage['user_id']::text, ', ') WITHIN GROUP (ORDER BY per.stage['user_id']::text) AS candidate_deleters,  -- one name = confident answer; multiple = see note above
   COUNT(DISTINCT ue.data['eventId']::text) AS delete_confirm_clicks_that_day, -- distinct confirmation clicks in this course that day (not a per-item count)
   MIN(ue.event_time)       AS earliest_click_time,
   MAX(ue.event_time)       AS latest_click_time

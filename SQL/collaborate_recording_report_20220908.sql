@@ -9,7 +9,7 @@
 --          jeff.kelley@blackboard.com
 -- Date   : 2022-09-08
 -- Updated: 2026-12-15 -- moved the created-before date and the LTI key into
---          a params CTE
+--          a params CTE; instructor list now sorted by user ID
 -- (c) Blackboard Inc. All rights reserved.
 -- Provided as-is without support or warranty of any kind.
 -- ============================================================
@@ -52,7 +52,7 @@ FROM cdm_clb.media as clm
   LEFT JOIN (
     SELECT
       pc.course_id
-      ,LISTAGG(per.stage['user_id']::text, ';') id_list
+      ,LISTAGG(per.stage['user_id']::text, ';') WITHIN GROUP (ORDER BY per.stage['user_id']::text) id_list
     FROM CDM_LMS.person_course pc
 	LEFT JOIN CDM_LMS.person per on per.id = pc.person_id
     WHERE pc.course_role_source_code = 'P'
