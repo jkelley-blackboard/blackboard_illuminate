@@ -5,6 +5,7 @@
    Author : Jeff Kelley, Principal Solutions Engineer, Blackboard Inc.
             jeff.kelley@blackboard.com
    Date   : 2026-07-16
+   Updated: 2026-12-15 -- noted why deleted rows are kept
    (c) Blackboard Inc. All rights reserved.
    Provided as-is without support or warranty of any kind.
 
@@ -22,6 +23,11 @@
    and a bonus report_open_count column (see below). Users who opened the
    course Accessibility Report but never made a fix do NOT get a row here —
    report_open_count is attached to existing fix rows, not a new join key.
+
+   Deleted rows are kept on purpose: this is an audit of fixes people made,
+   and a fix still happened after the person or course was later deleted.
+   So there are no ROW_DELETED_TIME filters on PERSON or COURSE; don't add
+   them unless you want only fixes by current users in current courses.
 
    SOURCES
    -------

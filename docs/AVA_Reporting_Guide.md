@@ -96,7 +96,7 @@ No course context (`contextId` and `contextType` are empty). First seen April 20
 | `DATA:contextId` | `CDM_LMS.COURSE.SOURCE_ID` | Use the numeric part only: `_12345_1` matches `SOURCE_ID = '12345'` |
 | `DATA:interactionUrl` | Assessment, student, attempt | Parse `contentId`, `userId` and `attemptId` with `REGEXP_SUBSTR` |
 
-To get the grader's course role, join the person and course to `CDM_LMS.PERSON_COURSE`. See [Best Practices & Data Notes](best-practices) for refresh rates and general join guidance.
+To get the grader's course role, join the person and course to `CDM_LMS.PERSON_COURSE`. See [Best Practices & Data Notes](best-practices) for refresh rates and general join guidance, and the [ULTRA_EVENTS field reference](https://github.com/jkelley-blackboard/blackboard_illuminate/blob/main/mappings/ULTRA_EVENTS_Field_Reference.md) for every column and `DATA` key in the table.
 
 ---
 
