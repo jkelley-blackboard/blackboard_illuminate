@@ -9,6 +9,8 @@
 -- Author : Jeff Kelley, Principal Solutions Engineer, Blackboard Inc.
 --          jeff.kelley@blackboard.com
 -- Date   : 2026-07-21
+-- Updated: 2026-12-15 -- moved the course and item name filters into a
+--          params CTE
 -- (c) Blackboard Inc. All rights reserved.
 -- Provided as-is without support or warranty of any kind.
 --
@@ -65,6 +67,12 @@
 -- inner-joining and silently dropping them — see docs/best-practices.md.
 -- ============================================================
 
+WITH params AS (
+  SELECT
+    '%'::VARCHAR AS course_id_pattern,  -- select course(s) by Blackboard course ID (LIKE pattern)
+    '%'::VARCHAR AS item_name_pattern   -- narrow to a specific item name if known (LIKE pattern)
+)
+
 SELECT
   cor.course_number        AS bb_course_id,
   ci.name                  AS item_name,
@@ -83,9 +91,10 @@ FROM CDM_LMS.course_item ci
    AND ue.event_time::date = DATE(ci.row_deleted_time) - 1   -- click happens the day before the LMS snapshot records the deletion
   LEFT JOIN CDM_LMS.person per
     ON per.stage['uuid']::text = ue.data['userId']::text      -- NULL candidate likely means a preview user or other entity never snapshotted to CDM_LMS
+  CROSS JOIN params
 WHERE ci.row_deleted_time IS NOT NULL          -- only deleted items
-  AND cor.course_number LIKE '%'               -- select course(s) by Blackboard course id
-  AND ci.name LIKE '%'                         -- narrow to a specific item name if known
+  AND cor.course_number LIKE params.course_id_pattern
+  AND ci.name LIKE params.item_name_pattern
   AND ue.data['objectId']::text IN (
         'components.directives.content-item-base.overflowMenu.confirm.button',           -- single-item delete confirmation
         'course.content.bulkEdit.panelFooter.dialog.dialogFooter.confirmButton.delete'    -- bulk-edit delete confirmation

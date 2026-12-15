@@ -4,17 +4,25 @@
 -- Author : Jeff Kelley, Principal Solutions Engineer, Blackboard Inc.
 --          jeff.kelley@blackboard.com
 -- Date   : 2025-12-19
+-- Updated: 2026-12-15 -- moved the course pattern and the final-grades-only
+--          switch into a params CTE
 -- (c) Blackboard Inc. All rights reserved.
 -- Provided as-is without support or warranty of any kind.
 -- ============================================================
 
-WITH course_cte AS (  -- you can expand this CTE to be term based selection of courses
+WITH params AS (
+    SELECT
+        'ADV_101_%'::VARCHAR AS course_key_pattern,  -- external course key (batch_uid) LIKE pattern
+        TRUE                 AS final_grades_only    -- TRUE = final grade items only; FALSE = every gradebook item
+),
+course_cte AS (  -- you can expand this CTE to be term based selection of courses
     SELECT
         crs.id AS course_id,
         crs.stage['batch_uid']::TEXT AS external_course_key,
         crs.course_number AS bb_courseid
     FROM cdm_lms.course AS crs
-    WHERE crs.stage['batch_uid']::TEXT like 'ADV_101_%'
+    CROSS JOIN params
+    WHERE crs.stage['batch_uid']::TEXT LIKE params.course_key_pattern
       AND crs.row_deleted_time IS NULL
 ),
 gradebook_cte AS (
@@ -29,10 +37,10 @@ gradebook_cte AS (
     FROM cdm_lms.gradebook AS gbk
     JOIN course_cte AS c
       ON gbk.course_id = c.course_id
+    CROSS JOIN params
     WHERE gbk.deleted_ind = 'N'
       AND gbk.row_deleted_time IS NULL
-    -- Uncomment to include only final grade items:
-      AND gbk.final_grade_ind = true
+      AND (NOT params.final_grades_only OR gbk.final_grade_ind = true)
 ),
 roster_cte AS (
     SELECT

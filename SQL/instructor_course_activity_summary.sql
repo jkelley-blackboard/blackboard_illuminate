@@ -4,11 +4,17 @@
 -- Author : Jeff Kelley, Principal Solutions Engineer, Blackboard Inc.
 --          jeff.kelley@blackboard.com
 -- Date   : 2025-12-04
+-- Updated: 2026-12-15 -- moved the term filter into a params CTE
 -- (c) Blackboard Inc. All rights reserved.
 -- Provided as-is without support or warranty of any kind.
 -- ============================================================
 
-WITH course_activity_summary AS (
+WITH params AS (
+    SELECT
+        '2025%'::VARCHAR AS term_name_pattern  -- TERM.NAME LIKE pattern; edit for your term(s)
+),
+
+course_activity_summary AS (
     -- summarize course-level activity per membership
     SELECT
         person_course_id,
@@ -50,8 +56,9 @@ LEFT JOIN course_activity_summary ca ON pc.id = ca.person_course_id
 JOIN cdm_lms.person per ON per.id = pc.person_id
 JOIN cdm_lms.course cor ON cor.id = pc.course_id
 JOIN cdm_lms.term trm ON trm.id = cor.term_id
+CROSS JOIN params
 
 WHERE pc.row_deleted_time IS NULL  -- exclude deleted memberships
   AND pc.course_role = 'I'      -- instructors only
   AND cor.row_deleted_time IS NULL -- exclude deleted courses
-  AND trm.name like '2025%'
+  AND trm.name LIKE params.term_name_pattern

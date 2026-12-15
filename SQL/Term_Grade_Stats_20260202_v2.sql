@@ -3,11 +3,17 @@
    AUTHOR: Jeff Kelley, Principal Solutions Engineer, Blackboard Inc.
            jeff.kelley@blackboard.com
    DATE:   2026-02-03
+   UPDATED: 2026-12-15 -- moved the term filter into a params CTE
    NOTE:   Snowflake SQL. (c) Blackboard Inc. All rights reserved.
            Provided as-is without support or warranty of any kind.
    ============================================================================================ */
 
 WITH
+
+params AS (
+  SELECT
+    '2026 Spring%'::VARCHAR AS term_name_pattern  -- TERM.NAME LIKE pattern; edit for your term
+),
 
 -- pre select the course list by term --
 select_courses AS (
@@ -20,8 +26,9 @@ select_courses AS (
     cr.available_to_students_ind
   FROM CDM_LMS.course AS cr
   LEFT JOIN CDM_LMS.term AS tm ON tm.id = cr.term_id
+  CROSS JOIN params
   WHERE cr.row_deleted_time IS NULL  --no deleted courses
-    AND tm.name like '2026 Spring%'
+    AND tm.name LIKE params.term_name_pattern
 ),
 -- pre select members with student role, not disabled, not deleted, not preview --
 select_students AS (

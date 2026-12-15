@@ -12,7 +12,16 @@
  *               database. Useful for auditing deleted content, identifying
  *               who created removed items, and tracking modification history.
  *               Filters are available for course ID and user ID.
+ * UPDATED:      2026-12-15 -- moved the course and creator filters into a
+ *               params CTE
  ******************************************************************************/
+
+WITH params AS (
+    SELECT
+        '%'::VARCHAR  AS course_id_pattern,    -- course ID LIKE pattern, e.g. 'CS101-%'
+        NULL::VARCHAR AS creator_id_pattern    -- creator user ID LIKE pattern, e.g. '%jsmith%'; NULL = any creator,
+                                               --   including items with no recorded creator
+)
 
 SELECT
     cr.course_number       AS bb_course_id,       -- Blackboard course identifier
@@ -25,6 +34,6 @@ SELECT
 FROM CDM_LMS.course_item ci
     JOIN      CDM_LMS.course  cr ON cr.id = ci.course_id   -- Link item to its parent course
     LEFT JOIN CDM_LMS.person  pr ON pr.id = ci.person_id   -- Left join to retain items with no associated user
-WHERE 1=1
-    AND cr.course_number       LIKE '%'            -- [FILTER] Replace % with a course ID, e.g. 'CS101-%'
-    --AND pr.stage:user_id::text LIKE '%'            -- [FILTER] Replace % with a user ID, e.g. '%jsmith%'
+    CROSS JOIN params
+WHERE cr.course_number LIKE params.course_id_pattern
+    AND (params.creator_id_pattern IS NULL OR pr.stage:user_id::text LIKE params.creator_id_pattern)

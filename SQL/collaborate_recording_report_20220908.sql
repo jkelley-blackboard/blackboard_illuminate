@@ -8,12 +8,19 @@
 -- Author : Jeff Kelley, Principal Solutions Engineer, Blackboard Inc.
 --          jeff.kelley@blackboard.com
 -- Date   : 2022-09-08
+-- Updated: 2026-12-15 -- moved the created-before date and the LTI key into
+--          a params CTE
 -- (c) Blackboard Inc. All rights reserved.
 -- Provided as-is without support or warranty of any kind.
 -- ============================================================
 
+WITH params AS (
+    SELECT
+        '2019-01-01'::TIMESTAMP_LTZ AS created_before,  -- only recordings created before this date
+        'LTI_KEY'::VARCHAR          AS session_owner    -- put your LTI key here
+)
 
-SELECT DISTINCT 
+SELECT DISTINCT
     cou.course_number as course_id,
     cou.name as course_name,
     instructors.id_list as instructors,
@@ -21,7 +28,7 @@ SELECT DISTINCT
     TO_CHAR(clm.created_time,'%m/%d/%Y %H:%M') as "RecordingCreated",  --local time zone (vs UTC)
     'https://us.bbcollab.com/recording/'||
         clm.stage['media_uid']::text as "RecordingLink",
-    'LTI_KEY' as "SessionOwner",                                --put your LTI Key here
+    params.session_owner as "SessionOwner",                     --set in params
     clr.name as "SessionName",
     clm.name as "RecordingName",
     cou.course_number as "ContextIdentifier",
@@ -51,10 +58,11 @@ FROM cdm_clb.media as clm
     WHERE pc.course_role_source_code = 'P'
     GROUP BY pc.course_id
 	) instructors on cou.id = instructors.course_id
+  CROSS JOIN params
 
 WHERE clm.media_category = 'R'
   AND clm.row_deleted_time IS NULL                                --don't include already deleted recordings
-  AND clm.created_time < '2019-01-01'
+  AND clm.created_time < params.created_before
 
 ORDER BY created_time ASC
 
