@@ -4,8 +4,6 @@ Snowflake SQL for reporting on Blackboard's AI features: AVA (the AI Virtual Ass
 
 Each query has a `params` CTE at the top for the reporting window and other settings.
 
-🆕 = file created in the last 15 days · 🔄 = file updated in the last 15 days, as in the [SQL README](../README.md).
-
 | File | Description |
 |---|---|
 | `AI_Conversations.sql` | Instructors who have at least one AI Conversation-type assessment question in an Ultra course. |
@@ -13,7 +11,7 @@ Each query has a `params` CTE at the top for the reporting window and other sett
 | `AI_Conversation_Use_By_Assessment.sql` | Per course and assessment: AI Conversation student messages, students and first and last activity. The assessment-level version of `AI_Conversation_Use_Counter.sql`, with Student Preview activity removed. |
 | `AVA_Grading_Feedback_Use.sql` | Per course and grader: AVA "Summarize rubric feedback" and "Rewrite feedback" requests, and how often the suggestion was kept, discarded or regenerated. |
 | `AVA_Playground_Use.sql` | Per person: AVA AI Playground visits, messages sent, models chosen and institution role. Playground events carry no course context. |
-| 🆕 `AI_Design_Assistant_Use.sql` | Per course, instructor and AI Design Assistant tool (course structure, test questions, assessments, AI Conversations, rubrics, discussions, journals, flashcards, question banks, knowledge checks): times the generator was used, generated content added or discarded, and generate clicks. For course structure and test questions, also the number of AI items the adds created (learning modules, questions), matched by time. Other tools count batches, not individual items, and nothing says what was generated. |
+| `AI_Design_Assistant_Use.sql` | Per course, instructor and AI Design Assistant tool (course structure, test questions, assessments, AI Conversations, rubrics, discussions, journals, flashcards, question banks, knowledge checks): times the generator was used, generated content added or discarded, and generate clicks. For course structure and test questions, also the number of AI items the adds created (learning modules, questions), matched by time. Other tools count batches, not individual items, and nothing says what was generated. |
 
 For Ultra Events queries that aren't about AI (a user's clickstream, who converted or deleted course content), see the "Ultra Events" section of the [SQL README](../README.md).
 

@@ -5,12 +5,15 @@
 
 This directory contains SQL scripts that generate **Snapshot-style data extracts** using data available in **Illuminate (Blackboard Data)**. These extracts are intended to be **structurally similar** to Blackboard **Snapshot SIS flat files**, but they are **not official Snapshot exports**.
 
-The scripts support common Snapshot object types, including:
-- Users (Person)
-- Courses
-- Course Memberships
-- Institution Hierarchy
-- Course Associations (course ↔ hierarchy mapping)
+Each script produces one Snapshot object type:
+
+| File | Snapshot object | Description |
+|---|---|---|
+| `SNAPSHOT_users.sql` | Users (Person) | External person key, user ID, student ID, name, email, institution and system roles, availability, row status and data source key. |
+| `SNAPSHOT_courses.sql` | Courses | External course key, course ID, name, description, start and end dates, parent course key, term key, availability, row status and data source key, plus a `_TERM_NAME` helper column. |
+| `SNAPSHOT_enrollments.sql` | Course Memberships | External course and person keys, role, availability and row status. Illuminate doesn't hold the data source key for membership records. |
+| `SNAPSHOT_ih-nodes.sql` | Institution Hierarchy | External node key, name, parent node key and description. |
+| `SNAPSHOT_course_association.sql` | Course Associations | External course and node keys, primary association flag, and placeholder association key and data source key. Illuminate supplies neither; the header shows how to derive the association key. |
 
 ---
 
